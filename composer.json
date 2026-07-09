@@ -1,6 +1,6 @@
 {
-  "name": "laulaman/receipt-printer-cloudprnt",
-  "description": "Star CloudPRNT server implementation for the laulaman/receipt-printer library",
+  "name": "laulamanapps/receipt-printer-cloudprnt",
+  "description": "Star CloudPRNT server implementation for the laulamanapps/receipt-printer library",
   "type": "library",
   "license": "MIT",
   "authors": [
@@ -29,7 +29,7 @@
   ],
   "require": {
     "php": "^8.2",
-    "laulaman/receipt-printer": "dev-main"
+    "laulamanapps/receipt-printer": "dev-main"
   },
   "require-dev": {
     "phpunit/phpunit": "^11",
@@ -43,12 +43,12 @@
   },
   "autoload": {
     "psr-4": {
-      "LauLaman\\ReceiptPrinter\\CloudPrnt\\": "src/"
+      "LauLamanApps\\ReceiptPrinter\\CloudPrnt\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Tests\\Unit\\LauLaman\\ReceiptPrinter\\CloudPrnt\\": "tests/unit/"
+      "Tests\\Unit\\LauLamanApps\\ReceiptPrinter\\CloudPrnt\\": "tests/unit/"
     }
   },
   "scripts": {

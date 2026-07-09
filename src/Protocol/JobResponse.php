@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\CloudPrnt\Protocol;
+namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol;
 
 /**
  * The print data returned to the client's job download GET.

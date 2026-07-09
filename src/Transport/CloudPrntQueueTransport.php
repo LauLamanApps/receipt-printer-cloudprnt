@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\CloudPrnt\Transport;
+namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Transport;
 
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJobQueueInterface;
-use LauLaman\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJobQueueInterface;
+use LauLamanApps\ReceiptPrinter\Domain\Contract\PrinterTransportInterface;
 
 /**
  * A printer transport that enqueues the encoded receipt as a CloudPRNT job

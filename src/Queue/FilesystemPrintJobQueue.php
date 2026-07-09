@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\CloudPrnt\Queue;
+namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Queue;
 
 /**
  * Stores one JSON file per job. Jobs are ordered by filename, which is

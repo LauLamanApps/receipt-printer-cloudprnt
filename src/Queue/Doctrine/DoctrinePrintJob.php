@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\CloudPrnt\Queue\Doctrine;
+namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\Doctrine;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
 
 /**
  * Doctrine row backing a queued CloudPRNT job. The auto-increment id

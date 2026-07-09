@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\CloudPrnt\Queue;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\CloudPrnt\Queue;
 
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\Doctrine\DoctrinePrintJob;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\Doctrine\DoctrinePrintJobQueue;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\FilesystemPrintJobQueue;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\InMemoryPrintJobQueue;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJobQueueInterface;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\Doctrine\DoctrinePrintJob;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\Doctrine\DoctrinePrintJobQueue;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\FilesystemPrintJobQueue;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\InMemoryPrintJobQueue;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJobQueueInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

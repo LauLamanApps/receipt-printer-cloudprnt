@@ -1,7 +1,7 @@
 # LauLaman Receipt Printer — Star CloudPRNT
 
 Framework-agnostic [Star CloudPRNT](https://star-m.jp/products/s_print/sdk/StarCloudPRNT/manual/en/index.html)
-server for [`laulaman/receipt-printer`](../receipt-printer).
+server for [`laulamanapps/receipt-printer`](../receipt-printer).
 
 With CloudPRNT the printer *pulls* jobs from your server over http(s) instead of
 your server pushing to the printer — ideal when the printer sits behind NAT or
@@ -62,8 +62,8 @@ $server->confirmJob(new JobConfirmation($mac, $token, rawurldecode($code)));
 ```
 
 Ready-made HTTP endpoints ship with
-[`laulaman/receipt-printer-symfony-bundle`](../receipt-printer-symfony-bundle) and
-[`laulaman/receipt-printer-laravel`](../receipt-printer-laravel).
+[`laulamanapps/receipt-printer-symfony-bundle`](../receipt-printer-symfony-bundle) and
+[`laulamanapps/receipt-printer-laravel`](../receipt-printer-laravel).
 
 ## Printer setup
 

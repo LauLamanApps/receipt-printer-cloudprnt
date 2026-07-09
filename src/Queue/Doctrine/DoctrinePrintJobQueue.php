@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\CloudPrnt\Queue\Doctrine;
+namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJobQueueInterface;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJobQueueInterface;
 
 /**
  * Database-backed CloudPRNT job queue. Jobs are served oldest-first per

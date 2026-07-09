@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\LauLaman\ReceiptPrinter\CloudPrnt\Transport;
+namespace Tests\Unit\LauLamanApps\ReceiptPrinter\CloudPrnt\Transport;
 
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\InMemoryPrintJobQueue;
-use LauLaman\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
-use LauLaman\ReceiptPrinter\CloudPrnt\Transport\CloudPrntQueueTransport;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\InMemoryPrintJobQueue;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Transport\CloudPrntQueueTransport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

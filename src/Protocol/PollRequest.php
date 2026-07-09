@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LauLaman\ReceiptPrinter\CloudPrnt\Protocol;
+namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol;
 
 /**
  * The JSON body a CloudPRNT client POSTs on every poll interval.
