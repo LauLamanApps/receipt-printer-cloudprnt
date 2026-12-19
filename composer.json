@@ -18,22 +18,6 @@
     "CloudPRNT",
     "star micronics"
   ],
-  "repositories": [
-    {
-      "type": "path",
-      "url": "../receipt-printer",
-      "options": {
-        "symlink": true
-      }
-    },
-    {
-      "type": "path",
-      "url": "../receipt-printer-driver-star-micronics",
-      "options": {
-        "symlink": true
-      }
-    }
-  ],
   "require": {
     "php": "^8.2",
     "laulamanapps/receipt-printer": "^1.0.1",
