@@ -20,9 +20,10 @@ final readonly class PollResponse
     ) {
     }
 
-    public static function noJob(): self
+    /** @param array<int, array{request: string, options: string}> $clientAction */
+    public static function noJob(array $clientAction = []): self
     {
-        return new self(jobReady: false);
+        return new self(jobReady: false, clientAction: $clientAction);
     }
 
     public static function job(string $token, string $mediaType): self

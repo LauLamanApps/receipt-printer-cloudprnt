@@ -25,17 +25,26 @@
       "options": {
         "symlink": true
       }
+    },
+    {
+      "type": "path",
+      "url": "../receipt-printer-driver-star-micronics",
+      "options": {
+        "symlink": true
+      }
     }
   ],
   "require": {
     "php": "^8.2",
-    "laulamanapps/receipt-printer": "^1.0",
+    "laulamanapps/receipt-printer": "^1.0.1",
+    "laulamanapps/receipt-printer-driver-star-micronics": "^1.0.1",
     "psr/event-dispatcher": "^1.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^11"
   },
   "suggest": {
+    "ext-openssl": "To generate certificates for the printer's custom CA-Certificate set",
     "laulamanapps/receipt-printer-cloudprnt-symfony": "Symfony integration: http endpoints, configuration and Doctrine storage"
   },
   "autoload": {

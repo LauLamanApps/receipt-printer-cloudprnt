@@ -27,6 +27,9 @@ far away from the application.
 | `Printer\CloudPrntPrinter` | A printer that has polled: MAC, name, status, last seen |
 | `Printer\PrinterRepositoryInterface` | Printer storage; implement it for your database |
 | `Printer\PrinterTracker` | Records polls and dispatches printer events |
+| `Printer\ReceiptPrinterFactory` | Creates a `Printer` for a printer that has polled |
+| `Security\BasicAuthenticator` | Checks the user name and password a printer sends |
+| `Security\CertificateGenerator` | Creates a private CA and https certificates signed by it |
 | `Transport\CloudPrntQueueTransport` | A `PrinterTransportInterface` that **enqueues** the encoded receipt instead of pushing it — so a CloudPRNT printer behaves exactly like a socket/USB one |
 | `Protocol\*` | Request/response value objects mirroring the CloudPRNT JSON/query formats |
 
@@ -78,6 +81,7 @@ $server = new CloudPrntServer($queue, $tracker);
 | Event | When |
 |---|---|
 | `PrinterDetected` | an unknown printer polls for the first time |
+| `PrinterIdentified` | a printer reported its type, media types or paper width |
 | `PrinterPolled` | every poll (every few seconds: keep listeners cheap) |
 | `PrinterStatusChanged` | the status code changed, e.g. `200 OK` → `410 Out of paper` |
 | `PrinterStartedPrinting` / `PrinterFinishedPrinting` | the reported printing state changed between two polls |
@@ -94,8 +98,65 @@ keep them as history; the Doctrine queue in
 [`receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony) does.
 
 Ready-made HTTP endpoints ship with
-[`laulamanapps/receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony) and
-[`laulamanapps/receipt-printer-laravel`](https://github.com/LauLamanApps/receipt-printer-laravel).
+[`laulamanapps/receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony).
+
+## Which model and paper width?
+
+With a `PrinterTracker`, the server asks an idle printer for its type, accepted
+media types and paper width, and stores the answers on `CloudPrntPrinter`.
+`ReceiptPrinterFactory` picks the driver settings from them:
+
+```php
+$factory = new ReceiptPrinterFactory($queue);
+
+$factory->create($printerRepository->findByMac('00:11:62:aa:bb:cc'))->print($receipt);
+```
+
+It throws `PrinterNotConfigured` when the model or paper width is unknown or
+unsupported, or when the printer does not accept StarPRNT. Printers behind an
+interface card (IFBD-HI01X/HI02X) report the card instead of the model. Set the
+values yourself for those, or to overrule what a printer reports:
+
+```php
+$printer->configure('TSP650 II', PaperWidth::LARGE); // null: as reported
+$printer->requestIdentification();                   // ask again on the next poll
+$printerRepository->save($printer);
+```
+
+## Securing the endpoint
+
+### User name and password
+
+Enter a user name and password (at most 63 characters each) in the printer's
+CloudPRNT settings and check them on all three requests:
+
+```php
+$authenticator = new BasicAuthenticator($username, $password);
+
+if (!$authenticator->acceptsHeader($_SERVER['HTTP_AUTHORIZATION'] ?? null)) {
+    // respond 401 with header "WWW-Authenticate: " . BasicAuthenticator::CHALLENGE
+}
+```
+
+Use https as well, otherwise they can be read on the network. All printers share
+these credentials, and a printer's MAC is whatever the client says it is.
+
+### Custom CA certificate
+
+Printers trust the usual public certificate authorities. For a server without
+such a certificate, e.g. on a local network, create your own:
+
+```php
+$generator = new CertificateGenerator();            // needs ext-openssl
+$authority = $generator->createAuthority();         // once; keep the private key secret
+$server = $generator->createServerCertificate($authority, ['printers.example.com', '10.0.0.5']);
+```
+
+Install `$server->certificate` and `$server->privateKey` in the web server. In
+the printer's web configuration open *CloudPRNT*, choose *Use custom
+CA-Certificate set* as HTTPS trust level and upload `$authority->certificate`
+(PEM). Reuse the authority when renewing the server certificate, so the printers
+need no new upload.
 
 ## Printer setup
 

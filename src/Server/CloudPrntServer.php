@@ -37,7 +37,7 @@ final readonly class CloudPrntServer
 
         // Before looking for work, so a listener can queue a job for a newly
         // detected printer that is served in this same poll.
-        $this->printerTracker?->track($request);
+        $printer = $this->printerTracker?->track($request);
 
         // While a job is printing the client will not start a new download,
         // so only announce work when the printer is idle.
@@ -47,7 +47,10 @@ final readonly class CloudPrntServer
 
         $job = $this->queue->peek(MacAddress::normalize($request->printerMac));
         if ($job === null) {
-            return PollResponse::noJob();
+            // Jobs go first; an idle printer has time to answer questions.
+            return PollResponse::noJob(
+                $printer === null ? [] : $this->printerTracker->identificationRequests($printer)
+            );
         }
 
         return PollResponse::job($job->token, $job->mediaType);

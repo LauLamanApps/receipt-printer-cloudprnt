@@ -6,9 +6,11 @@ namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Printer;
 
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterDetected;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterFinishedPrinting;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterIdentified;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterPolled;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterStartedPrinting;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterStatusChanged;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\ClientAction;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\PollRequest;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -49,6 +51,12 @@ final readonly class PrinterTracker
             $events[] = new PrinterFinishedPrinting($printer);
         }
 
+        $details = PrinterDetails::fromPoll($poll);
+        if ($details !== null) {
+            $printer->recordDetails($details);
+            $events[] = new PrinterIdentified($printer);
+        }
+
         $events[] = new PrinterPolled($printer, $poll);
 
         $this->printers->save($printer);
@@ -58,5 +66,23 @@ final readonly class PrinterTracker
         }
 
         return $printer;
+    }
+
+    /**
+     * The client actions to send along with a poll response, to find out what
+     * kind of printer this is.
+     *
+     * @return list<array{request: string, options: string}>
+     */
+    public function identificationRequests(CloudPrntPrinter $printer): array
+    {
+        if (!$printer->needsIdentification()) {
+            return [];
+        }
+
+        $printer->markIdentificationRequested();
+        $this->printers->save($printer);
+
+        return ClientAction::requests(...ClientAction::IDENTIFY);
     }
 }

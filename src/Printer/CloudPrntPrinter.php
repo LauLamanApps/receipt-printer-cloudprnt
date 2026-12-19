@@ -6,6 +6,7 @@ namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Printer;
 
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\MacAddress;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\PollRequest;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
 
 /**
  * A printer that has polled the CloudPRNT server, with the state it reported
@@ -33,6 +34,28 @@ class CloudPrntPrinter
 
     private \DateTimeImmutable $lastSeenAt;
 
+    /** e.g. "Star mC-Print2" */
+    private ?string $clientType = null;
+
+    private ?string $clientVersion = null;
+
+    /** Accepted print job media types, separated by semicolons. */
+    private ?string $mediaTypes = null;
+
+    private ?float $paperWidthMm = null;
+
+    private ?float $printWidthMm = null;
+
+    private ?\DateTimeImmutable $detailsRequestedAt = null;
+
+    private ?\DateTimeImmutable $detailsReceivedAt = null;
+
+    /** Set by the application, wins over the reported client type. */
+    private ?string $model = null;
+
+    /** Set by the application, wins over the reported paper width. */
+    private ?int $configuredPaperWidthMm = null;
+
     public function __construct(PollRequest $firstPoll, \DateTimeImmutable $seenAt = new \DateTimeImmutable())
     {
         $this->mac = MacAddress::normalize($firstPoll->printerMac);
@@ -47,6 +70,48 @@ class CloudPrntPrinter
         $this->uniqueId = $poll->uniqueId;
         $this->printingInProgress = $poll->printingInProgress;
         $this->lastSeenAt = $seenAt;
+    }
+
+    public function recordDetails(PrinterDetails $details, \DateTimeImmutable $receivedAt = new \DateTimeImmutable()): void
+    {
+        $this->clientType = $details->clientType ?? $this->clientType;
+        $this->clientVersion = $details->clientVersion ?? $this->clientVersion;
+        $this->mediaTypes = $details->mediaTypes === null ? $this->mediaTypes : implode(';', $details->mediaTypes);
+        $this->paperWidthMm = $details->paperWidthMm ?? $this->paperWidthMm;
+        $this->printWidthMm = $details->printWidthMm ?? $this->printWidthMm;
+        $this->detailsReceivedAt = $receivedAt;
+    }
+
+    /**
+     * Whether the printer should be asked what it is. A client that does not
+     * answer is asked again after an hour, as it may not support the question.
+     */
+    public function needsIdentification(\DateTimeImmutable $now = new \DateTimeImmutable()): bool
+    {
+        return $this->detailsReceivedAt === null
+            && ($this->detailsRequestedAt === null || $now->getTimestamp() - $this->detailsRequestedAt->getTimestamp() >= 3600);
+    }
+
+    public function markIdentificationRequested(\DateTimeImmutable $requestedAt = new \DateTimeImmutable()): void
+    {
+        $this->detailsRequestedAt = $requestedAt;
+    }
+
+    /** Ask the printer again on its next poll, e.g. after changing its paper width. */
+    public function requestIdentification(): void
+    {
+        $this->detailsRequestedAt = null;
+        $this->detailsReceivedAt = null;
+    }
+
+    /**
+     * Set the model (e.g. "mC-Print2") and paper width to print with. Null
+     * uses what the printer reports.
+     */
+    public function configure(?string $model, ?PaperWidth $paperWidth): void
+    {
+        $this->model = $model;
+        $this->configuredPaperWidthMm = $paperWidth?->getMM();
     }
 
     public function rename(?string $name): void
@@ -107,5 +172,48 @@ class CloudPrntPrinter
     public function getLastSeenAt(): \DateTimeImmutable
     {
         return $this->lastSeenAt;
+    }
+
+    public function getClientType(): ?string
+    {
+        return $this->clientType;
+    }
+
+    public function getClientVersion(): ?string
+    {
+        return $this->clientVersion;
+    }
+
+    /** @return list<string>|null null when the printer did not report them */
+    public function getMediaTypes(): ?array
+    {
+        return $this->mediaTypes === null ? null : explode(';', $this->mediaTypes);
+    }
+
+    /** Null when the printer did not report its media types. */
+    public function accepts(string $mediaType): ?bool
+    {
+        return $this->mediaTypes === null ? null : \in_array(strtolower($mediaType), $this->getMediaTypes() ?? [], true);
+    }
+
+    /** The paper width the printer reported. */
+    public function getPaperWidthMm(): ?float
+    {
+        return $this->paperWidthMm;
+    }
+
+    public function getPrintWidthMm(): ?float
+    {
+        return $this->printWidthMm;
+    }
+
+    public function getModel(): ?string
+    {
+        return $this->model;
+    }
+
+    public function getConfiguredPaperWidthMm(): ?int
+    {
+        return $this->configuredPaperWidthMm;
     }
 }
