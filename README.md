@@ -171,3 +171,7 @@ configured interval.
 composer install
 composer test
 ```
+
+## License
+
+[MIT](LICENSE)
