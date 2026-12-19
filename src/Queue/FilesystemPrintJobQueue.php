@@ -56,6 +56,16 @@ final readonly class FilesystemPrintJobQueue implements PrintJobQueueInterface
         return $file === null ? null : $this->read($file);
     }
 
+    public function markDownloaded(string $printerMac, string $token): ?PrintJob
+    {
+        return $this->find($printerMac, $token);
+    }
+
+    public function complete(string $printerMac, string $token, bool $success, string $resultCode): ?PrintJob
+    {
+        return $this->remove($printerMac, $token);
+    }
+
     public function remove(string $printerMac, string $token): ?PrintJob
     {
         $file = $this->fileForToken($printerMac, $token);

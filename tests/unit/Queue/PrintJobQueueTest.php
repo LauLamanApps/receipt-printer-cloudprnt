@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\LauLamanApps\ReceiptPrinter\CloudPrnt\Queue;
 
-use Doctrine\DBAL\DriverManager;
-use Doctrine\ORM\EntityManager;
-use Doctrine\ORM\ORMSetup;
-use Doctrine\ORM\Tools\SchemaTool;
-use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\Doctrine\DoctrinePrintJob;
-use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\Doctrine\DoctrinePrintJobQueue;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\FilesystemPrintJobQueue;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\InMemoryPrintJobQueue;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Queue\PrintJob;
@@ -48,28 +42,7 @@ final class PrintJobQueueTest extends TestCase
         return [
             'in-memory' => [fn (): PrintJobQueueInterface => new InMemoryPrintJobQueue()],
             'filesystem' => [fn (): PrintJobQueueInterface => new FilesystemPrintJobQueue(self::$tempDir)],
-            'doctrine' => [fn (): PrintJobQueueInterface => new DoctrinePrintJobQueue(self::createEntityManager())],
         ];
-    }
-
-    private static function createEntityManager(): EntityManager
-    {
-        $config = ORMSetup::createAttributeMetadataConfiguration(
-            [\dirname((new \ReflectionClass(DoctrinePrintJob::class))->getFileName())],
-            isDevMode: true,
-        );
-
-        $connection = DriverManager::getConnection(
-            ['driver' => 'pdo_sqlite', 'memory' => true],
-            $config
-        );
-
-        $entityManager = new EntityManager($connection, $config);
-        (new SchemaTool($entityManager))->createSchema([
-            $entityManager->getClassMetadata(DoctrinePrintJob::class),
-        ]);
-
-        return $entityManager;
     }
 
     #[Test]
@@ -131,24 +104,6 @@ final class PrintJobQueueTest extends TestCase
 
         $reloaded = new FilesystemPrintJobQueue(self::$tempDir);
         $this->assertSame($binary, $reloaded->peek(self::MAC)?->payload);
-    }
-
-    #[Test]
-    public function itPersistsBinaryPayloadsInTheDatabase(): void
-    {
-        $entityManager = self::createEntityManager();
-        $queue = new DoctrinePrintJobQueue($entityManager);
-        $binary = "\x1B\x1D\x53\x01\x00\xFF\x80\x7F";
-
-        $queue->enqueue(new PrintJob('token-1', self::MAC, $binary));
-
-        // Drop the identity map so the payload is re-hydrated from the
-        // database (as a stream on most platforms).
-        $entityManager->clear();
-
-        $this->assertSame($binary, $queue->peek(self::MAC)?->payload);
-        $entityManager->clear();
-        $this->assertSame($binary, $queue->find(self::MAC, 'token-1')?->payload);
     }
 
     #[Test]

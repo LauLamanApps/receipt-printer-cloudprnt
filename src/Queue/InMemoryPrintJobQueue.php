@@ -30,6 +30,16 @@ final class InMemoryPrintJobQueue implements PrintJobQueueInterface
         return null;
     }
 
+    public function markDownloaded(string $printerMac, string $token): ?PrintJob
+    {
+        return $this->find($printerMac, $token);
+    }
+
+    public function complete(string $printerMac, string $token, bool $success, string $resultCode): ?PrintJob
+    {
+        return $this->remove($printerMac, $token);
+    }
+
     public function remove(string $printerMac, string $token): ?PrintJob
     {
         foreach ($this->jobs[$printerMac] ?? [] as $index => $job) {

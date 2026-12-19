@@ -29,17 +29,14 @@
   ],
   "require": {
     "php": "^8.2",
-    "laulamanapps/receipt-printer": "dev-main"
+    "laulamanapps/receipt-printer": "^1.0",
+    "psr/event-dispatcher": "^1.0"
   },
   "require-dev": {
-    "phpunit/phpunit": "^11",
-    "doctrine/orm": "^3.0",
-    "doctrine/dbal": "^3.8|^4.0",
-    "symfony/cache": "^6.4|^7.0",
-    "symfony/var-exporter": "^7.0"
+    "phpunit/phpunit": "^11"
   },
   "suggest": {
-    "doctrine/orm": "To store the CloudPRNT job queue in a database (DoctrinePrintJobQueue)"
+    "laulamanapps/receipt-printer-cloudprnt-symfony": "Symfony integration: http endpoints, configuration and Doctrine storage"
   },
   "autoload": {
     "psr-4": {
@@ -54,6 +51,11 @@
   "scripts": {
     "test": "vendor/bin/phpunit -c ./phpunit.xml",
     "test-coverage": "vendor/bin/phpunit -c ./phpunit.xml --coverage-html coverage"
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "1.x-dev"
+    }
   },
   "minimum-stability": "dev",
   "prefer-stable": true
