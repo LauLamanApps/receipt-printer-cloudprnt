@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Printer;
 
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\MacAddress;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\PollRequest;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
@@ -11,49 +13,72 @@ use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
 /**
  * A printer that has polled the CloudPRNT server, with the state it reported
  * on its last poll. Storage is up to the PrinterRepositoryInterface in use.
+ *
+ * The attributes only matter when it is stored with Doctrine, which does not
+ * have to be installed otherwise.
  */
+#[ORM\Entity]
+#[ORM\Table(name: 'cloudprnt_printer')]
 class CloudPrntPrinter
 {
+    #[ORM\Id]
+    #[ORM\Column(name: 'mac', length: 17)]
     private string $mac;
 
     /** Label given by the application; printers do not report one. */
+    #[ORM\Column(name: 'name', length: 255, nullable: true)]
     private ?string $name = null;
 
     /** The optional "uniqueID" configured in the printer. */
+    #[ORM\Column(name: 'unique_id', length: 255, nullable: true)]
     private ?string $uniqueId = null;
 
     /** e.g. "200 OK" or "410 Out of paper" */
+    #[ORM\Column(name: 'status_code', length: 255)]
     private string $statusCode;
 
     /** Raw Star ASB status bytes. */
+    #[ORM\Column(name: 'raw_status', length: 255, nullable: true)]
     private ?string $rawStatus = null;
 
+    #[ORM\Column(name: 'printing_in_progress', type: Types::BOOLEAN)]
     private bool $printingInProgress = false;
 
+    #[ORM\Column(name: 'first_seen_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $firstSeenAt;
 
+    #[ORM\Column(name: 'last_seen_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $lastSeenAt;
 
     /** e.g. "Star mC-Print2" */
+    #[ORM\Column(name: 'client_type', length: 255, nullable: true)]
     private ?string $clientType = null;
 
+    #[ORM\Column(name: 'client_version', length: 255, nullable: true)]
     private ?string $clientVersion = null;
 
     /** Accepted print job media types, separated by semicolons. */
+    #[ORM\Column(name: 'media_types', type: Types::TEXT, nullable: true)]
     private ?string $mediaTypes = null;
 
+    #[ORM\Column(name: 'paper_width_mm', type: Types::FLOAT, nullable: true)]
     private ?float $paperWidthMm = null;
 
+    #[ORM\Column(name: 'print_width_mm', type: Types::FLOAT, nullable: true)]
     private ?float $printWidthMm = null;
 
+    #[ORM\Column(name: 'details_requested_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $detailsRequestedAt = null;
 
+    #[ORM\Column(name: 'details_received_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $detailsReceivedAt = null;
 
     /** Set by the application, wins over the reported client type. */
+    #[ORM\Column(name: 'model', length: 255, nullable: true)]
     private ?string $model = null;
 
     /** Set by the application, wins over the reported paper width. */
+    #[ORM\Column(name: 'configured_paper_width_mm', type: Types::SMALLINT, nullable: true)]
     private ?int $configuredPaperWidthMm = null;
 
     public function __construct(PollRequest $firstPoll, \DateTimeImmutable $seenAt = new \DateTimeImmutable())
