@@ -29,7 +29,8 @@
   },
   "suggest": {
     "ext-openssl": "To generate certificates for the printer's custom CA-Certificate set",
-    "laulamanapps/receipt-printer-cloudprnt-symfony": "Symfony integration: http endpoints, configuration and Doctrine storage"
+    "laulamanapps/receipt-printer-cloudprnt-symfony": "Symfony integration: http endpoints, configuration and Doctrine storage",
+    "laulamanapps/receipt-printer-cloudprnt-laravel": "Laravel integration: http endpoints, configuration and database storage"
   },
   "autoload": {
     "psr-4": {

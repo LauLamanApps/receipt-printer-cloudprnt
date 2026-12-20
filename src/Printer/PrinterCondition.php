@@ -9,3 +9,10 @@ namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Printer;
  * of laulamanapps/receipt-printer. This alias is removed in 2.0.
  */
 class_alias(\LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterCondition::class, PrinterCondition::class);
+
+// Never runs: lets Composer find this file when it optimises the autoloader.
+if (false) {
+    enum PrinterCondition
+    {
+    }
+}
