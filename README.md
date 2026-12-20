@@ -15,6 +15,16 @@ far away from the application.
  printer ── DELETE /cloudprnt (confirm) ──┘   job completed
 ```
 
+## Installation
+
+```bash
+composer require laulamanapps/receipt-printer-cloudprnt
+```
+
+Using Symfony? Install
+[`receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony)
+instead: it adds the endpoints and configuration.
+
 ## Components
 
 | Class | Role |
