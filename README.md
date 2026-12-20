@@ -104,7 +104,7 @@ Ready-made HTTP endpoints ship with
 ## Paper, cover and errors
 
 Every poll carries the printer's automatic status (ASB). `CloudPrntPrinter`
-reads it as a list of `PrinterCondition`:
+reads it as a list of `PrinterCondition` (from `laulamanapps/receipt-printer`):
 
 ```php
 $printer = $printerRepository->findByMac('00:11:62:aa:bb:cc');
@@ -126,11 +126,14 @@ foreach ($printer->getConditions() as $condition) {
 | `MechanicalError` | a mechanical error, or a head thermistor error on some models |
 | `UnrecoverableError` | the printer must be switched off and on, or repaired |
 
-`getAsbStatus()` gives the decoded status, with the raw bytes and the drawer
-sensor (`isCompulsionSwitchClosed()`). Whether a closed switch means an open
-drawer depends on the drawer. The bit layout comes from the STAR Line Mode
-Command Specifications, 5.2.3 "Automatic Status". A status that cannot be read
-gives no conditions.
+`getAsbStatus()` gives the decoded status (`AsbStatus` of
+`laulamanapps/receipt-printer-driver-star-micronics`), with the raw bytes and the
+drawer sensor (`isCompulsionSwitchClosed()`). Whether a closed switch means an
+open drawer depends on the drawer. A status that cannot be read gives no
+conditions.
+
+In 1.3 `AsbStatus` and `PrinterCondition` were part of this package, in the
+`CloudPrnt\Printer` namespace. Those names still work, and are removed in 2.0.
 
 ## Which model and paper width?
 

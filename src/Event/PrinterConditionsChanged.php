@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Event;
 
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Printer\CloudPrntPrinter;
-use LauLamanApps\ReceiptPrinter\CloudPrnt\Printer\PrinterCondition;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterCondition;
 
 /**
  * The printer reports other conditions in its automatic status than on its

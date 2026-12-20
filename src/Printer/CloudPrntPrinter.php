@@ -7,6 +7,8 @@ namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Printer;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\MacAddress;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\PollRequest;
 use LauLamanApps\ReceiptPrinter\Domain\Enum\PaperWidth;
+use LauLamanApps\ReceiptPrinter\Domain\Enum\PrinterCondition;
+use LauLamanApps\ReceiptPrinter\StarMicronics\Status\AsbStatus;
 
 /**
  * A printer that has polled the CloudPRNT server, with the state it reported

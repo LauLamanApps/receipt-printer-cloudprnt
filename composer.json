@@ -20,8 +20,8 @@
   ],
   "require": {
     "php": "^8.2",
-    "laulamanapps/receipt-printer": "^1.0.1",
-    "laulamanapps/receipt-printer-driver-star-micronics": "^1.0.1",
+    "laulamanapps/receipt-printer": "^1.2",
+    "laulamanapps/receipt-printer-driver-star-micronics": "^1.2",
     "psr/event-dispatcher": "^1.0"
   },
   "require-dev": {
