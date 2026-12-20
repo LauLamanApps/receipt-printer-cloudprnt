@@ -159,6 +159,18 @@ class CloudPrntPrinter
         return $this->rawStatus;
     }
 
+    /** The automatic status of the last poll; null when the printer sent none or one that cannot be read. */
+    public function getAsbStatus(): ?AsbStatus
+    {
+        return AsbStatus::fromString($this->rawStatus);
+    }
+
+    /** @return list<PrinterCondition> what the printer reported on its last poll, e.g. cover open or paper near end */
+    public function getConditions(): array
+    {
+        return $this->getAsbStatus()?->conditions() ?? [];
+    }
+
     public function isPrintingInProgress(): bool
     {
         return $this->printingInProgress;

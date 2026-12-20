@@ -8,12 +8,14 @@ use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\JobDownloaded;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\JobFailed;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\JobPrinted;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\JobQueued;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterConditionsChanged;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterDetected;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterFinishedPrinting;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterPolled;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterStartedPrinting;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterStatusChanged;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Printer\InMemoryPrinterRepository;
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Printer\PrinterCondition;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Printer\PrinterTracker;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\JobConfirmation;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Protocol\JobRequest;
@@ -99,6 +101,38 @@ final class CloudPrntEventsTest extends TestCase implements EventDispatcherInter
         $this->assertSame('200 OK', $event->previousStatusCode);
         $this->assertSame('410 Out of paper', $event->statusCode);
         $this->assertFalse($event->printer->isReady());
+    }
+
+    #[Test]
+    public function itReportsConditionChanges(): void
+    {
+        $ready = '29 a 2 0 0 0 0 2 0 0 0 0';
+        $this->server->poll(new PollRequest(self::MAC, status: $ready));
+        $this->assertSame([PrinterDetected::class, PrinterPolled::class], $this->dispatched());
+
+        $this->server->poll(new PollRequest(self::MAC, statusCode: '420 Cover open', status: '29 a 2a 0 0 0 0 2 0 0 0 0'));
+        $this->assertSame([PrinterStatusChanged::class, PrinterConditionsChanged::class, PrinterPolled::class], array_map(static fn (object $e): string => $e::class, $this->events));
+        $event = $this->events[1];
+        $this->assertInstanceOf(PrinterConditionsChanged::class, $event);
+        $this->assertSame([], $event->previous);
+        $this->assertSame([PrinterCondition::Offline, PrinterCondition::CoverOpen], $event->conditions);
+        $this->assertSame([PrinterCondition::Offline, PrinterCondition::CoverOpen], $event->printer->getConditions());
+        $this->dispatched();
+
+        // The ETB counter in byte 8 changes after every job: that is no condition.
+        $this->server->poll(new PollRequest(self::MAC, statusCode: '420 Cover open', status: '29 a 2a 0 0 0 0 4 0 0 0 0'));
+        $this->assertSame([PrinterPolled::class], $this->dispatched());
+
+        $this->server->poll(new PollRequest(self::MAC, status: $ready));
+        $this->assertSame([PrinterStatusChanged::class, PrinterConditionsChanged::class, PrinterPolled::class], $this->dispatched());
+    }
+
+    #[Test]
+    public function itReportsTheConditionsOfANewPrinter(): void
+    {
+        $this->server->poll(new PollRequest(self::MAC, status: '29 a 2 0 0 4 0 2 0 0 0 0'));
+
+        $this->assertSame([PrinterDetected::class, PrinterConditionsChanged::class, PrinterPolled::class], $this->dispatched());
     }
 
     #[Test]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LauLamanApps\ReceiptPrinter\CloudPrnt\Printer;
 
+use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterConditionsChanged;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterDetected;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterFinishedPrinting;
 use LauLamanApps\ReceiptPrinter\CloudPrnt\Event\PrinterIdentified;
@@ -34,15 +35,21 @@ final readonly class PrinterTracker
         if ($printer === null) {
             $printer = new CloudPrntPrinter($poll);
             $wasPrinting = false;
+            $previousConditions = [];
             $events[] = new PrinterDetected($printer);
         } else {
             $previousStatus = $printer->getStatusCode();
             $wasPrinting = $printer->isPrintingInProgress();
+            $previousConditions = $printer->getConditions();
             $printer->recordPoll($poll);
 
             if ($previousStatus !== $printer->getStatusCode()) {
                 $events[] = new PrinterStatusChanged($printer, $previousStatus, $printer->getStatusCode());
             }
+        }
+
+        if ($previousConditions !== $printer->getConditions()) {
+            $events[] = new PrinterConditionsChanged($printer, $previousConditions, $printer->getConditions());
         }
 
         if (!$wasPrinting && $printer->isPrintingInProgress()) {

@@ -84,6 +84,7 @@ $server = new CloudPrntServer($queue, $tracker);
 | `PrinterIdentified` | a printer reported its type, media types or paper width |
 | `PrinterPolled` | every poll (every few seconds: keep listeners cheap) |
 | `PrinterStatusChanged` | the status code changed, e.g. `200 OK` → `410 Out of paper` |
+| `PrinterConditionsChanged` | the conditions in the automatic status changed, e.g. the cover was opened |
 | `PrinterStartedPrinting` / `PrinterFinishedPrinting` | the reported printing state changed between two polls |
 | `JobQueued` | a job was enqueued |
 | `JobDownloaded` | the printer downloaded a job (again on every re-download) |
@@ -99,6 +100,37 @@ keep them as history; the Doctrine queue in
 
 Ready-made HTTP endpoints ship with
 [`laulamanapps/receipt-printer-cloudprnt-symfony`](https://github.com/LauLamanApps/receipt-printer-cloudprnt-symfony).
+
+## Paper, cover and errors
+
+Every poll carries the printer's automatic status (ASB). `CloudPrntPrinter`
+reads it as a list of `PrinterCondition`:
+
+```php
+$printer = $printerRepository->findByMac('00:11:62:aa:bb:cc');
+
+foreach ($printer->getConditions() as $condition) {
+    // PrinterCondition::PaperNearEnd, ::PaperEmpty, ::CoverOpen, ::Offline, ...
+    $condition->stopsPrinting(); // false only for PaperNearEnd
+}
+```
+
+| Condition | Meaning |
+|---|---|
+| `Offline` | the printer is offline, also when switched offline by hand |
+| `CoverOpen` | the cover is open |
+| `PaperEmpty` | the paper roll is empty |
+| `PaperNearEnd` | the roll is almost empty; the printer still prints |
+| `HeadOverheated` | the head is too hot and printing has stopped |
+| `CutterError` | the auto-cutter failed |
+| `MechanicalError` | a mechanical error, or a head thermistor error on some models |
+| `UnrecoverableError` | the printer must be switched off and on, or repaired |
+
+`getAsbStatus()` gives the decoded status, with the raw bytes and the drawer
+sensor (`isCompulsionSwitchClosed()`). Whether a closed switch means an open
+drawer depends on the drawer. The bit layout comes from the STAR Line Mode
+Command Specifications, 5.2.3 "Automatic Status". A status that cannot be read
+gives no conditions.
 
 ## Which model and paper width?
 
